@@ -427,11 +427,11 @@ Click a score file in the file explorer and it opens in its own tab as sheet mus
 | `.capx` | Capella |
 | `.mid`, `.midi` | Standard MIDI File |
 
-The bar above the score has only **play / pause**, the time and a **sliders** button. The sliders button opens the options panel; close it again to give the space back to the score. During playback a cursor follows the music and the score scrolls with it. Click a note to continue from there.
+The viewer adds two buttons to the tab's top bar, next to Obsidian's own: **play / pause** and a **sliders** button. The sliders button opens the options panel above the score; close it again to give the space back. Nothing else sits on top of the score, and on a phone the top bar gets out of the way like in any other tab. During playback a cursor follows the music and the score scrolls with it. Click a note to continue from there.
 
 #### Playback
 
-- **⏮** — back to the start
+- **⏮** — back to the start, with the elapsed and total time next to it
 - **Count-in** — one bar of clicks before playback starts
 - **Metronome** — clicks on every beat while playing
 - **Speed** — 10–300 % of the written tempo. Type a number, or step by 5 with **−** / **+**
@@ -443,11 +443,40 @@ A number shown in the accent colour differs from its default.
 
 Type the first and last bar into the two fields to practise a passage; **On** repeats it until you switch it off. On a computer you can also drag over the notes with the mouse, and the bar numbers follow. Empty both fields to play the whole piece again.
 
+#### Follow
+
+How the score keeps up with the music while it plays:
+
+- **Page turn** — the score stands still until the cursor leaves the visible part, then cuts to the next screenful. The default, and the calmest
+- **Line** — cuts to each new line as the cursor reaches it, without animation
+- **Glide** — a short animated scroll to each new line
+- **Flow** — the score moves all the time: each line slides up by its own height while it plays, so the speed follows the music and cannot be set
+- **Off** — the score never moves by itself
+
+**Go to** jumps around a long score: type a bar number and that bar comes to the top, with playback continuing from there. Bar numbers are used instead of pages because they stay the same at every zoom and on every screen.
+
 #### Display
 
 - **Zoom** — 25–300 %. Type a number, or step by 10 with **−** / **+**
 - **Layout** — **Page** wraps the score into systems as wide as the tab; **Horizontal** puts the whole piece on one line that scrolls sideways
-- **Chords** — writes a chord symbol over each bar, worked out from the notes of all voices in that bar. It follows the transposition. This is a reading aid, not an analysis: there is one chord per bar, and a bar the notes do not clearly spell stays empty. Bars for which the file brings its own chord symbols are left as they are
+
+#### Notes
+
+Reading aids written under the notes of every staff:
+
+- **Names** — the name of each note, as letters (**C D E**) or as steps of the key (**1 2 3**, with `b` or `#` for notes outside the key). Notes on one stem are written from the lowest up, as in `C·E·G`
+- **Counts** — the beat count under every note: the number on the beat, `+` halfway to the next, and `e` and `a` on the sixteenths in between, so a beat of four sixteenths reads `1 e + a`. Triplets and anything faster get a dot
+
+Both follow the main voice of each staff and sit below any lyrics the file has. Letters follow the transposition; steps stay the same in every key.
+
+#### Chords
+
+Chord symbols above the top staff, worked out from the notes of all voices:
+
+- **C Am G** — as letters, with inversions as slash chords (`C/E`). They follow the transposition
+- **1 6m 5** — as steps of the key, so C, F and G in C major read 1, 4 and 5 and stay the same in every key. A piece in a minor key is counted from its relative major: A minor in a score without sharps or flats is `6m`
+
+A bar gets one symbol when it has one harmony, and a symbol at each change when the harmony moves inside the bar. This is a reading aid, not an analysis: it is a best guess from the notes, a bar the notes do not clearly spell stays empty, and suspended chords are not named. Bars for which the file brings its own chord symbols are left as they are.
 
 #### Voices
 
@@ -458,7 +487,7 @@ A score with more than one voice — a choir, an ensemble, the two hands of a pi
 - **name** — tap to see and hear this voice alone; tap it again to bring everything back
 - **slider** — the volume of this voice, for example to turn the other parts down instead of off
 
-The **All** line on top does the same for every voice at once: show all, mute or unmute all, and — by tapping **All** — everything shown and heard at full volume.
+The **All** line on top does the same for every voice at once: hide or show all, mute or unmute all, and — by tapping **All** — everything shown and heard at full volume. Hiding or muting everything first is the quick way to then pick the one or two voices you want. With every voice hidden the score is blank while playback goes on.
 
 #### MIDI files
 

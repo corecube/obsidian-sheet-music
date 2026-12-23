@@ -33,13 +33,13 @@ export class VoiceSelection {
 		return this.voices.flatMap((voice, index) => (match(voice) ? [index] : []));
 	}
 
-	/** Returns false when nothing changed: the last shown voice cannot be hidden, a score needs one. */
-	toggleShown(index: number): boolean {
+	get noneShown(): boolean {
+		return this.voices.every((voice) => !voice.shown);
+	}
+
+	toggleShown(index: number): void {
 		const voice = this.voices[index];
-		if (!voice) return false;
-		if (voice.shown && this.indexes((other) => other.shown).length === 1) return false;
-		voice.shown = !voice.shown;
-		return true;
+		if (voice) voice.shown = !voice.shown;
 	}
 
 	toggleHeard(index: number): void {
@@ -52,8 +52,10 @@ export class VoiceSelection {
 		if (voice) voice.volume = volume;
 	}
 
-	showAll(): void {
-		for (const voice of this.voices) voice.shown = true;
+	/** Hides everything, or shows everything when something is already hidden. */
+	toggleShowAll(): void {
+		const shown = !this.allShown;
+		for (const voice of this.voices) voice.shown = shown;
 	}
 
 	/** Mutes everything, or unmutes everything when something is already muted. */
@@ -77,10 +79,20 @@ export class VoiceSelection {
 	}
 }
 
-/** What is on screen: the file's own score or the split copy, and which voices. */
+/** What is laid out: the file's own score or the split copy, and which voices. */
 export interface DrawnState {
 	split: boolean;
 	shown: string;
+}
+
+export interface DrawPlan {
+	drawn: DrawnState;
+	/** "score" loads the other copy, "tracks" only changes which voices are drawn. */
+	action: "score" | "tracks" | "none";
+	/** Indexes of the voices to lay out, when the split copy is used. */
+	voices: number[];
+	/** No voice is shown: the score is blanked instead of redrawn, since a score needs at least one voice. */
+	blank: boolean;
 }
 
 export const INITIAL_DRAWN: DrawnState = { split: false, shown: "" };
@@ -88,11 +100,14 @@ export const INITIAL_DRAWN: DrawnState = { split: false, shown: "" };
 /**
  * What has to be redrawn for a selection. Staves of one track share a sound channel, so anything but
  * "everything on" needs the split copy; the file's own score is kept otherwise, so a piano keeps its grand staff.
- * "score" loads the other copy, "tracks" only changes which voices are drawn.
+ * With nothing shown, what is laid out stays as it is (playback goes on), only the copy is switched if needed.
  */
-export function planDraw(drawn: DrawnState, selection: VoiceSelection): { drawn: DrawnState; action: "score" | "tracks" | "none" } {
+export function planDraw(drawn: DrawnState, selection: VoiceSelection): DrawPlan {
 	const split = !selection.untouched;
-	const next: DrawnState = { split, shown: split ? selection.indexes((voice) => voice.shown).join(",") : "" };
+	const blank = selection.noneShown;
+	let voices = selection.indexes((voice) => voice.shown);
+	if (blank) voices = drawn.split ? drawn.shown.split(",").map(Number) : selection.indexes(() => true);
+	const next: DrawnState = { split, shown: split ? voices.join(",") : "" };
 	const action = next.split !== drawn.split ? "score" : next.shown !== drawn.shown ? "tracks" : "none";
-	return { drawn: next, action };
+	return { drawn: next, action, voices, blank };
 }

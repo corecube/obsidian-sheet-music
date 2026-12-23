@@ -1,7 +1,7 @@
 import { barRangeFromTicks, parseBarRange, type BarRange } from "./bar-range-logic";
 import type { ScoreContext } from "./score-context";
 
-function barInput(parent: HTMLElement, placeholder: string, label: string, barCount: number): HTMLInputElement {
+export function barInput(parent: HTMLElement, placeholder: string, label: string, barCount: number): HTMLInputElement {
 	return parent.createEl("input", {
 		cls: "sheet-music-score-bar",
 		attr: { type: "number", inputmode: "numeric", min: "1", max: String(barCount), placeholder, "aria-label": label },

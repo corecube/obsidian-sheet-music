@@ -2,15 +2,15 @@ import type * as AlphaTab from "@coderline/alphatab";
 import { FileView, type Plugin, type TFile, type WorkspaceLeaf } from "obsidian";
 import { parseSmf } from "../midi-capture/smf-parse";
 import { loadAlphaTab } from "./alphatab-loader";
+import { DEFAULT_FOLLOW_MODE } from "./follow-modes";
 import { midiToMusicXml } from "./midi-musicxml";
-import { BASE_SCALE, renderScorePanel } from "./panel";
+import { BASE_SCALE, SCROLL_HEADROOM, renderScorePanel } from "./panel";
 import { repairTies } from "./repair-ties";
 import { hasMultiStaffTrack, splitStaves } from "./split-staves";
 
 const SCORE_FILE_VIEW = "sheet-music-score-file";
 const MIDI_EXTENSIONS = ["mid", "midi"];
 const EXTENSIONS = ["musicxml", "mxl", "capx", ...MIDI_EXTENSIONS];
-const SCROLL_HEADROOM = 48;
 
 /** A MIDI file has no notation, so it is first written out as MusicXML on a sixteenth grid. */
 function scoreBytes(file: TFile, data: ArrayBuffer): Uint8Array {
@@ -21,9 +21,57 @@ function scoreBytes(file: TFile, data: ArrayBuffer): Uint8Array {
 	return new TextEncoder().encode(xml);
 }
 
+/** The score parts that take the theme's text colour. */
+const THEMED_RESOURCES = [
+	"mainGlyphColor",
+	"secondaryGlyphColor",
+	"staffLineColor",
+	"barSeparatorColor",
+	"barNumberColor",
+	"scoreInfoColor",
+] as const;
+
+/**
+ * The text colour of an element as `rgba(…)`. The computed style can come in notations alphaTab does not
+ * read (`color(srgb …)`, `oklch(…)`), so it is painted onto a pixel and read back.
+ */
+function textColor(el: HTMLElement): string {
+	const context = createEl("canvas", { attr: { width: "1", height: "1" } }).getContext("2d");
+	if (!context) return "#000000";
+	context.fillStyle = getComputedStyle(el).color;
+	context.fillRect(0, 0, 1, 1);
+	const [r = 0, g = 0, b = 0, a = 255] = context.getImageData(0, 0, 1, 1).data;
+	return `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+}
+
 /** Trial: opens MusicXML, Capella and MIDI files as an engraved score with playback, rendered by alphaTab. */
 class ScoreFileView extends FileView {
 	private api: AlphaTab.AlphaTabApi | null = null;
+	/** Buttons this file added to the top bar; they go when the file is closed. */
+	private headerActions: HTMLElement[] = [];
+	private lib: typeof AlphaTab | null = null;
+	private drawnColor = "";
+
+	async onOpen(): Promise<void> {
+		await super.onOpen();
+		// Switching between light and dark, or changing the theme, redraws the score in the new text colour.
+		this.registerEvent(this.app.workspace.on("css-change", () => this.followTheme()));
+	}
+
+	private followTheme(): void {
+		const { api, lib } = this;
+		if (!api || !lib) return;
+		const color = textColor(this.contentEl);
+		if (color === this.drawnColor) return;
+		this.drawnColor = color;
+		const resources = api.settings.display.resources;
+		for (const name of THEMED_RESOURCES) {
+			const parsed = lib.model.Color.fromJson(color);
+			if (parsed) resources[name] = parsed;
+		}
+		api.updateSettings();
+		api.render();
+	}
 
 	constructor(leaf: WorkspaceLeaf) {
 		super(leaf);
@@ -43,11 +91,11 @@ class ScoreFileView extends FileView {
 
 	async onLoadFile(file: TFile): Promise<void> {
 		this.contentEl.addClass("sheet-music-score-view");
-		const controls = this.contentEl.createDiv({ cls: "sheet-music-score-controls" });
-		const status = controls.createSpan({ cls: "sheet-music-midi-status", text: "Loading…" });
+		// Loading and error messages; takes no space while empty.
+		const status = this.contentEl.createDiv({ cls: "sheet-music-score-status", text: "Loading…" });
 		const panel = this.contentEl.createDiv({ cls: "sheet-music-score-panel" });
 		panel.hide();
-		// The score scrolls below the controls, so playback scrolling never moves a system under them.
+		// The score scrolls below the panel, so playback scrolling never moves a system under it.
 		const scroller = this.contentEl.createDiv({ cls: "sheet-music-score-scroll" });
 		const surface = scroller.createDiv({ cls: "sheet-music-score-surface" });
 
@@ -58,7 +106,9 @@ class ScoreFileView extends FileView {
 			]);
 			if (this.file !== file) return;
 
-			const color = getComputedStyle(this.contentEl).color;
+			const color = textColor(this.contentEl);
+			this.drawnColor = color;
+			this.lib = lib;
 			const api = new lib.AlphaTabApi(surface, {
 				core: {
 					scriptFile: scriptUrl,
@@ -68,14 +118,7 @@ class ScoreFileView extends FileView {
 				},
 				display: {
 					scale: BASE_SCALE,
-					resources: {
-						mainGlyphColor: color,
-						secondaryGlyphColor: color,
-						staffLineColor: color,
-						barSeparatorColor: color,
-						barNumberColor: color,
-						scoreInfoColor: color,
-					},
+					resources: Object.fromEntries(THEMED_RESOURCES.map((name) => [name, color])),
 				},
 				player: {
 					playerMode: lib.PlayerMode.EnabledSynthesizer,
@@ -83,6 +126,9 @@ class ScoreFileView extends FileView {
 					scrollElement: scroller,
 					// Headroom for notes above the top staff when a system is scrolled into view.
 					scrollOffsetY: -SCROLL_HEADROOM,
+					scrollMode: DEFAULT_FOLLOW_MODE.scrollMode,
+					nativeBrowserSmoothScroll: DEFAULT_FOLLOW_MODE.nativeBrowserSmoothScroll,
+					scrollSpeed: DEFAULT_FOLLOW_MODE.scrollSpeed,
 				},
 			});
 			this.api = api;
@@ -103,7 +149,12 @@ class ScoreFileView extends FileView {
 				splitStaves(lib, parts);
 			}
 
-			renderScorePanel(controls, panel, status, { api, lib, score, parts });
+			const addAction = (icon: string, title: string, onClick: () => void): HTMLElement => {
+				const action = this.addAction(icon, title, onClick);
+				this.headerActions.push(action);
+				return action;
+			};
+			renderScorePanel(addAction, panel, status, { api, lib, score, parts, surface, scroller });
 			api.renderScore(score, score.tracks.map((track) => track.index));
 		} catch (err) {
 			status.setText(err instanceof Error ? err.message : "Could not open the score.");
@@ -113,6 +164,8 @@ class ScoreFileView extends FileView {
 	async onUnloadFile(): Promise<void> {
 		this.api?.destroy();
 		this.api = null;
+		for (const action of this.headerActions) action.remove();
+		this.headerActions = [];
 		this.contentEl.empty();
 		await Promise.resolve();
 	}

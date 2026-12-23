@@ -11,6 +11,9 @@ export interface ScoreContext {
 	 * can be shown or heard alone; the same object as `score` when no track has several staves.
 	 */
 	parts: AlphaTab.model.Score;
+	/** The element alphaTab draws the score into, and the scrolling element around it. */
+	surface: HTMLElement;
+	scroller: HTMLElement;
 	/** Called with the tracks about to be drawn whenever the voice selection changes what is shown. */
 	beforeDraw?: (tracks: AlphaTab.model.Track[]) => void;
 }

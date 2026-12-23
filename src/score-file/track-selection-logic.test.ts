@@ -11,11 +11,21 @@ describe("VoiceSelection", () => {
 		expect(shown(selection)).toEqual([0, 1, 2]);
 	});
 
-	it("never hides the last shown voice", () => {
+	it("lets every voice be hidden", () => {
 		const selection = new VoiceSelection(2);
-		expect(selection.toggleShown(0)).toBe(true);
-		expect(selection.toggleShown(1)).toBe(false);
-		expect(shown(selection)).toEqual([1]);
+		selection.toggleShown(0);
+		selection.toggleShown(1);
+		expect(shown(selection)).toEqual([]);
+		expect(selection.noneShown).toBe(true);
+	});
+
+	it("hides all, then shows all", () => {
+		const selection = new VoiceSelection(3);
+		selection.toggleShowAll();
+		expect(shown(selection)).toEqual([]);
+		selection.toggleShown(1);
+		selection.toggleShowAll();
+		expect(shown(selection)).toEqual([0, 1, 2]);
 	});
 
 	it("mutes a voice without hiding it", () => {
@@ -64,17 +74,17 @@ describe("VoiceSelection", () => {
 
 describe("planDraw", () => {
 	it("draws nothing new while everything is on", () => {
-		expect(planDraw(INITIAL_DRAWN, new VoiceSelection(2)).action).toBe("none");
+		expect(planDraw(INITIAL_DRAWN, new VoiceSelection(2))).toMatchObject({ action: "none", blank: false });
 	});
 
 	it("switches to the split copy on the first change, and back when everything is on again", () => {
 		const selection = new VoiceSelection(2);
 		selection.setVolume(0, 0.5);
 		const first = planDraw(INITIAL_DRAWN, selection);
-		expect(first).toEqual({ drawn: { split: true, shown: "0,1" }, action: "score" });
+		expect(first).toMatchObject({ drawn: { split: true, shown: "0,1" }, action: "score", voices: [0, 1] });
 
 		selection.reset();
-		expect(planDraw(first.drawn, selection)).toEqual({ drawn: INITIAL_DRAWN, action: "score" });
+		expect(planDraw(first.drawn, selection)).toMatchObject({ drawn: INITIAL_DRAWN, action: "score" });
 	});
 
 	it("only changes the drawn voices while staying on the split copy", () => {
@@ -83,9 +93,28 @@ describe("planDraw", () => {
 		const first = planDraw(INITIAL_DRAWN, selection);
 		selection.toggleShown(2);
 		const second = planDraw(first.drawn, selection);
-		expect(second).toEqual({ drawn: { split: true, shown: "0,1" }, action: "tracks" });
+		expect(second).toMatchObject({ drawn: { split: true, shown: "0,1" }, action: "tracks", voices: [0, 1] });
 
 		selection.toggleHeard(1);
 		expect(planDraw(second.drawn, selection).action).toBe("none");
+	});
+
+	it("blanks the score when nothing is shown and keeps the laid-out voices", () => {
+		const selection = new VoiceSelection(3);
+		selection.toggleShown(0);
+		const first = planDraw(INITIAL_DRAWN, selection);
+		selection.toggleShown(1);
+		selection.toggleShown(2);
+		const hidden = planDraw(first.drawn, selection);
+		expect(hidden).toMatchObject({ drawn: first.drawn, action: "none", voices: [1, 2], blank: true });
+
+		selection.toggleShown(0);
+		expect(planDraw(hidden.drawn, selection)).toMatchObject({ action: "tracks", voices: [0], blank: false });
+	});
+
+	it("switches to the split copy when everything is hidden at once", () => {
+		const selection = new VoiceSelection(2);
+		selection.toggleShowAll();
+		expect(planDraw(INITIAL_DRAWN, selection)).toMatchObject({ action: "score", voices: [0, 1], blank: true });
 	});
 });

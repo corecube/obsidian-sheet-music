@@ -6,9 +6,14 @@ export interface BarRange {
 	to: number;
 }
 
-function barNumber(text: string, fallback: number, barCount: number): number {
+/** A typed bar number, kept inside the piece; null when the field is empty or unreadable. */
+export function parseBar(text: string, barCount: number): number | null {
 	const value = Math.round(Number(text));
-	return text.trim() === "" || !Number.isFinite(value) ? fallback : Math.min(barCount, Math.max(1, value));
+	return text.trim() === "" || !Number.isFinite(value) ? null : Math.min(barCount, Math.max(1, value));
+}
+
+function barNumber(text: string, fallback: number, barCount: number): number {
+	return parseBar(text, barCount) ?? fallback;
 }
 
 /**

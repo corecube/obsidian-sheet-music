@@ -7,11 +7,11 @@ import { INITIAL_DRAWN, VoiceSelection, planDraw } from "./track-selection-logic
  * Tapping the name selects that part alone for both; tapping it again brings everything back.
  */
 export function renderTrackSelection(parent: HTMLElement, context: ScoreContext): void {
-	const { api, score, parts } = context;
+	const { api, score, parts, surface } = context;
 	const list = parent.createDiv({ cls: "sheet-music-score-tracks" });
 	// The first row acts on every part at once.
 	const allRow = list.createDiv({ cls: "sheet-music-score-track sheet-music-score-track-all" });
-	const showAllButton = iconButton(allRow, "eye", "Show all");
+	const showAllButton = iconButton(allRow, "eye", "Hide all");
 	const hearAllButton = iconButton(allRow, "volume-2", "Mute all");
 	const allButton = allRow.createEl("button", {
 		cls: "sheet-music-score-track-name",
@@ -52,12 +52,13 @@ export function renderTrackSelection(parent: HTMLElement, context: ScoreContext)
 			row.volumeInput.value = String(Math.round(voice.volume * 100));
 		});
 		const { allShown, allHeard } = selection;
-		setSwitch(showAllButton, allShown, allShown ? "eye" : "eye-off", "Show all");
+		setSwitch(showAllButton, allShown, allShown ? "eye" : "eye-off", allShown ? "Hide all" : "Show all");
 		setSwitch(hearAllButton, allHeard, allHeard ? "volume-2" : "volume-x", allHeard ? "Mute all" : "Unmute all");
 
 		const plan = planDraw(drawn, selection);
 		drawn = plan.drawn;
-		const shown = drawn.split ? tracksWhere((voice) => voice.shown) : score.tracks;
+		const shown = drawn.split ? plan.voices.flatMap((index) => rows[index]?.track ?? []) : score.tracks;
+		surface.toggleClass("is-blank", plan.blank);
 		if (plan.action !== "none") context.beforeDraw?.(shown);
 		if (plan.action === "score") api.renderScore(drawn.split ? parts : score, shown.map((track) => track.index));
 		else if (plan.action === "tracks") api.renderTracks(shown);
@@ -69,11 +70,11 @@ export function renderTrackSelection(parent: HTMLElement, context: ScoreContext)
 		rows.forEach((row, index) => api.changeTrackVolume([row.track], selection.voices[index]?.volume ?? 1));
 	};
 
+	// Hiding or muting everything first makes it quick to then pick the one or two parts to see or hear.
 	showAllButton.addEventListener("click", () => {
-		selection.showAll();
+		selection.toggleShowAll();
 		apply();
 	});
-	// Muting everything first makes it quick to then pick the one or two parts to hear.
 	hearAllButton.addEventListener("click", () => {
 		selection.toggleHearAll();
 		apply();
@@ -85,7 +86,8 @@ export function renderTrackSelection(parent: HTMLElement, context: ScoreContext)
 
 	rows.forEach((row, index) => {
 		row.showButton.addEventListener("click", () => {
-			if (selection.toggleShown(index)) apply();
+			selection.toggleShown(index);
+			apply();
 		});
 		row.hearButton.addEventListener("click", () => {
 			selection.toggleHeard(index);

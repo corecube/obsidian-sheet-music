@@ -1,5 +1,18 @@
 import { describe, expect, it } from "@jest/globals";
-import { barAtTick, barRangeFromTicks, parseBarRange } from "./bar-range-logic";
+import { barAtTick, barRangeFromTicks, parseBar, parseBarRange } from "./bar-range-logic";
+
+describe("parseBar", () => {
+	it("keeps a typed bar inside the piece", () => {
+		expect(parseBar("12", 20)).toBe(12);
+		expect(parseBar("0", 20)).toBe(1);
+		expect(parseBar("500", 20)).toBe(20);
+	});
+
+	it("gives nothing for an empty or unreadable field", () => {
+		expect(parseBar(" ", 20)).toBeNull();
+		expect(parseBar("abc", 20)).toBeNull();
+	});
+});
 
 describe("parseBarRange", () => {
 	it("means the whole piece when both fields are empty", () => {

@@ -689,20 +689,14 @@ td[class*="progression-fn-"] .progression-numeral {
 	padding-top: 4px;
 }
 
-.sheet-music-score-controls {
+.sheet-music-score-status {
 	flex: none;
-	display: flex;
-	align-items: center;
-	gap: 8px;
 	padding-bottom: 4px;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
 }
-
-.sheet-music-score-controls .sheet-music-midi-status {
-	flex: 1;
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+.sheet-music-score-status:empty {
+	display: none;
 }
 
 .sheet-music-score-button {
@@ -842,6 +836,11 @@ td[class*="progression-fn-"] .progression-numeral {
 }
 .is-mobile .sheet-music-score-bar {
 	height: 34px;
+}
+
+/* No voice is shown: the layout stays in place for playback, only the drawing is hidden. */
+.sheet-music-score-surface.is-blank {
+	visibility: hidden;
 }
 
 .sheet-music-score-stepper {
