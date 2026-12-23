@@ -688,6 +688,14 @@ td[class*="progression-fn-"] .progression-numeral {
 .sheet-music-score-header-hidden > .view-header {
 	display: none;
 }
+/* On a phone the top bar floats over the tab and Obsidian keeps its height free above the content. While the
+   bar is hidden the score takes that space, down to the status bar or notch. */
+.is-phone .mod-root .workspace-leaf-content .sheet-music-score-view.view-content {
+	transition: margin-top 0.3s ease-in-out;
+}
+.is-phone.is-hidden-nav:is(.auto-full-screen, .is-floating-nav) .mod-root .workspace-leaf-content .sheet-music-score-view.view-content {
+	margin-top: var(--view-top-inset);
+}
 
 /* The score uses the tab from edge to edge; a note's reading margins would only cost bars per line. */
 .sheet-music-score-view.view-content {
