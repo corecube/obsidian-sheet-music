@@ -46,15 +46,19 @@ export function renderScorePanel(addAction: AddHeaderAction, panel: HTMLElement,
 	});
 	playButton.addClass("is-disabled");
 
-	const group = (label: string): HTMLElement => {
+	// A small icon names each line instead of a word, which leaves the width to the controls.
+	const group = (label: string, icon: string): HTMLElement => {
 		const row = panel.createDiv({ cls: "sheet-music-score-row" });
-		row.createSpan({ cls: "sheet-music-score-row-label", text: label });
+		const mark = row.createSpan({ cls: "sheet-music-score-row-label", attr: { "aria-label": label, role: "img" } });
+		setIcon(mark, icon);
+		// An icon this version of Obsidian does not have: the first letter stands in.
+		if (!mark.firstChild) mark.setText(label.charAt(0));
 		return row.createDiv({ cls: "sheet-music-score-row-items" });
 	};
-	const playback = group("Playback");
-	const loop = group("Loop");
-	const follow = group("Follow");
-	const display = group("Display");
+	const playback = group("Playback", "circle-play");
+	const loop = group("Loop", "repeat");
+	const follow = group("Follow playback", "chevrons-down");
+	const display = group("Display", "zoom-in");
 
 	// --- playback ---
 	const stopButton = iconButton(playback, "skip-back", "Back to start");
@@ -197,7 +201,7 @@ export function renderScorePanel(addAction: AddHeaderAction, panel: HTMLElement,
 	);
 
 	// --- notes ---
-	const notes = group("Notes");
+	const notes = group("Note names and counts", "music");
 	choice<NameStyle | null>(
 		notes,
 		"Note names",
@@ -221,7 +225,7 @@ export function renderScorePanel(addAction: AddHeaderAction, panel: HTMLElement,
 
 	// --- chords ---
 	choice<ChordStyle | null>(
-		group("Chords"),
+		group("Chord symbols", "layers"),
 		"Chord symbols",
 		[
 			{ value: null, text: "Off" },
@@ -236,5 +240,5 @@ export function renderScorePanel(addAction: AddHeaderAction, panel: HTMLElement,
 		},
 	);
 
-	if (parts.tracks.length > 1) renderTrackSelection(group("Voices"), context);
+	if (parts.tracks.length > 1) renderTrackSelection(group("Voices", "users"), context);
 }

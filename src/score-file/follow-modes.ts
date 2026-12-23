@@ -15,7 +15,7 @@ export interface FollowMode {
 /** From the least to the most movement on screen, then off. */
 export const FOLLOW_MODES: FollowMode[] = [
 	// The score stands still until the cursor leaves the visible part, then cuts to the next screenful.
-	{ id: "page", label: "Page turn", scrollMode: 2, nativeBrowserSmoothScroll: false, scrollSpeed: 0 },
+	{ id: "page", label: "Page", scrollMode: 2, nativeBrowserSmoothScroll: false, scrollSpeed: 0 },
 	// Cuts to every new line as the cursor reaches it.
 	{ id: "line", label: "Line", scrollMode: 1, nativeBrowserSmoothScroll: false, scrollSpeed: 0 },
 	// A short animated scroll to every new line.

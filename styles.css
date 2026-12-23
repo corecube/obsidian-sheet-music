@@ -715,12 +715,17 @@ td[class*="progression-fn-"] .progression-numeral {
 }
 
 .sheet-music-score-panel {
-	flex: none;
+	/* As tall as its lines, but never more than most of the tab: a long panel scrolls and the score keeps a strip. */
+	flex: 0 1 auto;
+	min-height: 0;
+	max-height: 75%;
+	overflow-y: auto;
+	overscroll-behavior: contain;
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	margin-bottom: 6px;
-	padding: 8px 10px;
+	gap: 4px;
+	margin-bottom: 4px;
+	padding: 6px 8px;
 	border-radius: 8px;
 	background: var(--background-secondary);
 }
@@ -736,16 +741,24 @@ td[class*="progression-fn-"] .progression-numeral {
 }
 
 .sheet-music-score-row {
+	flex: none;
 	display: flex;
 	align-items: flex-start;
 	gap: 8px;
 }
 .sheet-music-score-row-label {
 	flex: none;
-	width: 58px;
-	line-height: 26px;
+	width: 18px;
+	height: 26px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	font-size: var(--font-ui-smaller);
 	color: var(--text-muted);
+}
+.sheet-music-score-row-label svg {
+	width: 16px;
+	height: 16px;
 }
 .sheet-music-score-row-items {
 	flex: 1;
@@ -756,7 +769,7 @@ td[class*="progression-fn-"] .progression-numeral {
 	gap: 6px;
 }
 .is-mobile .sheet-music-score-row-label {
-	line-height: 34px;
+	height: 34px;
 }
 
 .sheet-music-score-tracks {
@@ -764,9 +777,6 @@ td[class*="progression-fn-"] .progression-numeral {
 	display: flex;
 	flex-direction: column;
 	max-width: 420px;
-	/* Long voice lists scroll on their own instead of pushing the score off the screen. */
-	max-height: 40vh;
-	overflow-y: auto;
 }
 
 .sheet-music-score-track {
@@ -894,8 +904,14 @@ td[class*="progression-fn-"] .progression-numeral {
 
 .sheet-music-score-choice {
 	display: flex;
-	border-radius: 999px;
+	/* A group wider than the line breaks onto a second one instead of running out of the panel. */
+	flex-wrap: wrap;
+	max-width: 100%;
+	border-radius: 14px;
 	background: var(--background-modifier-hover);
+}
+.is-mobile .sheet-music-score-choice {
+	border-radius: 18px;
 }
 .sheet-music-score-choice .progression-chip {
 	background: transparent;

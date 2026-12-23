@@ -427,7 +427,7 @@ Click a score file in the file explorer and it opens in its own tab as sheet mus
 | `.capx` | Capella |
 | `.mid`, `.midi` | Standard MIDI File |
 
-The viewer adds two buttons to the tab's top bar, next to Obsidian's own: **play / pause** and a **sliders** button. The sliders button opens the options panel above the score; close it again to give the space back. Nothing else sits on top of the score, and on a phone the top bar gets out of the way like in any other tab. During playback a cursor follows the music and the score scrolls with it. Click a note to continue from there.
+The viewer adds two buttons to the tab's top bar, next to Obsidian's own: **play / pause** and a **sliders** button. The sliders button opens the options panel above the score; close it again to give the space back. Each line of the panel starts with a small icon for what it controls — playback, loop, follow, display, notes, chords, voices — and a long panel scrolls. Nothing else sits on top of the score, and on a phone the top bar gets out of the way like in any other tab. During playback a cursor follows the music and the score scrolls with it. Click a note to continue from there.
 
 #### Playback
 
@@ -447,7 +447,7 @@ Type the first and last bar into the two fields to practise a passage; **On** re
 
 How the score keeps up with the music while it plays:
 
-- **Page turn** — the score stands still until the cursor leaves the visible part, then cuts to the next screenful. The default, and the calmest
+- **Page** — a page turn: the score stands still until the cursor leaves the visible part, then cuts to the next screenful. The default, and the calmest
 - **Line** — cuts to each new line as the cursor reaches it, without animation
 - **Glide** — a short animated scroll to each new line
 - **Flow** — the score moves all the time: each line slides up by its own height while it plays, so the speed follows the music and cannot be set
