@@ -1,6 +1,6 @@
 # Sheet Music
 
-Render playable music notation inside your Obsidian notes. Supports ABC notation, strumming patterns, chord sheets, and live MIDI capture.
+Render playable music notation inside your Obsidian notes. Supports ABC notation, strumming patterns, chord sheets, live MIDI capture, and score files (MusicXML, Capella, MIDI) that open as sheet music with a practice player.
 
 ---
 
@@ -12,9 +12,11 @@ Render playable music notation inside your Obsidian notes. Supports ABC notation
 | `strumming`   | Renders rhythm patterns with timing labels and animated playback               |
 | `chords`      | Renders lyric-and-chord sheets with chord diagrams, transposition, and lyrics translation |
 | `progression` | Shows chord progressions with Roman numeral analysis                           |
-| `midi`        | Plays back a captured MIDI recording with transport controls and `.mid` export |
+| `midi`        | Shows a `.mid` file or a captured recording as sheet music with playback       |
 
 **MIDI capture** — connect a keyboard and record live playing directly into a `midi` block.
+
+**Score files** — open a `.musicxml`, `.mxl`, `.capx`, `.mid` or `.midi` file from the file explorer as an engraved score with playback, voice selection, loop, speed, transposition and chord symbols.
 
 **Song import** — turn a chord page link (Ultimate Guitar, GuitarTuna) or chords-over-lyrics text pasted from any site into a ready-made `chords` note.
 
@@ -379,9 +381,32 @@ Each measure becomes one row, repeats included. With a `Time Signature:` line or
 4. Play on your keyboard.
 5. Click the button again to stop. A `midi` block is inserted at the cursor.
 
-#### Playback
+#### MIDI files as sheet music
 
-The `midi` block renders an inline player:
+Point a `midi` block at a `.mid` file in your vault to show it as sheet music with a play button and tempo slider:
+
+````markdown
+```midi
+file: songs/prelude.mid
+```
+````
+
+You can also open a `.mid` or `.midi` file directly from the file explorer. It then opens in the [score viewer](#score-files), with every MIDI track as its own voice.
+
+In a block, the path is resolved like a link, so a bare file name works when it is unique in the vault. Tempo, time signature and key signature are read from the file; without a key signature the key is guessed from the notes.
+
+How the notes are written:
+
+- **Rhythm** — notes are snapped to sixteenth notes, cut at barlines and tied where needed. Triplets and anything shorter than a sixteenth are rounded to that grid.
+- **Hands** — a file with exactly two tracks puts the higher track on the treble staff and the lower one on the bass staff. Any other file is split at middle C. A file that only uses one side gets a single staff.
+- **Drums** — notes on the percussion channel (10) are left out.
+- **One meter, one tempo, one key** — only the first of each in the file is used.
+
+Files exported from notation software or a DAW with quantised notes come out clean. Freely played recordings have no bar grid, so expect extra rests and ties.
+
+#### Playback of a recording
+
+A captured recording is shown as sheet music too, read at 120 BPM in 4/4 from the first note. Its `midi` block renders an inline player above the staff:
 
 - **▶ / ■** — play or stop the recording
 - **time display** — shows elapsed time and total duration
@@ -389,6 +414,69 @@ The `midi` block renders an inline player:
 - **device label** — shows the MIDI output device being used, or `built-in` when falling back to Web Audio oscillator synthesis
 
 If a MIDI output device is connected, playback is routed to it. The player automatically switches devices without needing to reload the note.
+
+---
+
+### Score files
+
+Click a score file in the file explorer and it opens in its own tab as sheet music you can play along with. Nothing has to be written into a note.
+
+| File | Format |
+| --- | --- |
+| `.musicxml`, `.mxl` | MusicXML, plain or compressed — the exchange format of MuseScore, Sibelius, Finale, Dorico and most other notation apps |
+| `.capx` | Capella |
+| `.mid`, `.midi` | Standard MIDI File |
+
+The bar above the score has only **play / pause**, the time and a **sliders** button. The sliders button opens the options panel; close it again to give the space back to the score. During playback a cursor follows the music and the score scrolls with it. Click a note to continue from there.
+
+#### Playback
+
+- **⏮** — back to the start
+- **Count-in** — one bar of clicks before playback starts
+- **Metronome** — clicks on every beat while playing
+- **Speed** — 10–300 % of the written tempo. Type a number, or step by 5 with **−** / **+**
+- **Key** — transposes by up to 12 semitones up or down. The sound and the written notes move together, key signature included, so you read what you hear
+
+A number shown in the accent colour differs from its default.
+
+#### Loop
+
+Type the first and last bar into the two fields to practise a passage; **On** repeats it until you switch it off. On a computer you can also drag over the notes with the mouse, and the bar numbers follow. Empty both fields to play the whole piece again.
+
+#### Display
+
+- **Zoom** — 25–300 %. Type a number, or step by 10 with **−** / **+**
+- **Layout** — **Page** wraps the score into systems as wide as the tab; **Horizontal** puts the whole piece on one line that scrolls sideways
+- **Chords** — writes a chord symbol over each bar, worked out from the notes of all voices in that bar. It follows the transposition. This is a reading aid, not an analysis: there is one chord per bar, and a bar the notes do not clearly spell stays empty. Bars for which the file brings its own chord symbols are left as they are
+
+#### Voices
+
+A score with more than one voice — a choir, an ensemble, the two hands of a piano piece, the tracks of a MIDI file — gets one line per voice:
+
+- **eye** — show or hide the voice in the score
+- **speaker** — mute or unmute it in playback. Hidden and muted are independent, so you can read the full score while hearing only your own part, or the other way round
+- **name** — tap to see and hear this voice alone; tap it again to bring everything back
+- **slider** — the volume of this voice, for example to turn the other parts down instead of off
+
+The **All** line on top does the same for every voice at once: show all, mute or unmute all, and — by tapping **All** — everything shown and heard at full volume.
+
+#### MIDI files
+
+A MIDI file holds played notes, not notation, so the score is written from them:
+
+- **Voices** — every track becomes a voice with its name and instrument sound from the file. A track that reaches both low and high gets two staves like a piano, split at middle C; any other track gets one staff with the clef that fits it.
+- **Rhythm** — notes are snapped to sixteenth notes, cut at barlines and tied where needed. Triplets and anything shorter than a sixteenth are rounded to that grid.
+- **Drums** — notes on the percussion channel (10) are left out.
+- **One meter, one tempo, one key** — only the first of each in the file is used; without a key signature the key is guessed from the notes.
+
+Files exported from notation software or a DAW with quantised notes come out clean. Freely played recordings have no bar grid, so expect extra rests and ties.
+
+#### Good to know
+
+- Score files are rendered by [alphaTab](https://alphatab.net), which is why they look different from `abc` blocks and carry its small "alphaTab" mark. Blocks inside notes keep using abcjs.
+- Playback uses a built-in General MIDI sound set, so it works offline and needs no MIDI device.
+- In Capella files some ties can be missing: ties the import cannot match to a note are dropped rather than drawn wrongly.
+- There is no setting for this viewer yet; it is active whenever the plugin is.
 
 ---
 
@@ -491,4 +579,5 @@ The script copies the note into the vault root as `README screenshots.md`, opens
 ### References
 
 - [abcjs documentation](https://docs.abcjs.net/)
+- [alphaTab documentation](https://alphatab.net/docs/introduction)
 - [Obsidian API](https://docs.obsidian.md)

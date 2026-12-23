@@ -1,22 +1,80 @@
-import type { Plugin } from "obsidian";
+import { renderAbc } from "abcjs";
+import type { TuneObject } from "abcjs";
+import type { MarkdownPostProcessorContext, Plugin, TFile } from "obsidian";
+import { AbcPlaybackController, renderPlaybackControls } from "../abc";
+import type SheetMusicPlugin from "../main";
+import { clampNumber } from "../utils/clamp";
 import { MidiPlayerEngine } from "./player-engine";
+import { parseMidiBlock } from "./player-logic";
+import { buildMidiAbc, scoreFromEvents, scoreFromSmf } from "./score-abc";
 import { exportToMidiFile } from "./smf-export";
+import { parseSmf } from "./smf-parse";
 
-interface MidiEvent {
-	d: number[];
-	ms: number;
+function renderMessage(el: HTMLElement, text: string): void {
+	el.createEl("p", { text, cls: "sheet-music-midi-empty" });
 }
 
-function parseMidiEvents(source: string): MidiEvent[] {
-	return source
-		.trim()
-		.split("\n")
-		.flatMap((line) => {
-			const parts = line.trim().split(/\s+/).map(Number);
-			if (parts.length < 2 || parts.some(Number.isNaN)) return [];
-			const [ms, ...d] = parts;
-			return [{ ms: ms!, d }];
+function renderScore(container: HTMLElement, abc: string, plugin: SheetMusicPlugin): { scoreEl: HTMLElement; tune: TuneObject } | null {
+	const abcSettings = plugin.settings.packages.abc;
+	const scoreEl = container.createDiv({ cls: "sheet-music-midi-score" });
+	let tune: TuneObject | undefined;
+	try {
+		[tune] = renderAbc(scoreEl, abc, {
+			add_classes: true,
+			responsive: "resize",
+			scale: clampNumber(abcSettings.scale, 1, 0.5, 2),
+			staffwidth: clampNumber(abcSettings.staffWidth, 740, 240, 2400),
+			paddingtop: 0,
+			paddingbottom: 0,
 		});
+	} catch {
+		tune = undefined;
+	}
+	if (!tune) {
+		scoreEl.remove();
+		renderMessage(container, "Could not render score.");
+		return null;
+	}
+	return { scoreEl, tune };
+}
+
+/** A `.mid` from the vault: the score with the abc package's play button and tempo slider. */
+export async function renderMidiFile(
+	plugin: SheetMusicPlugin,
+	file: TFile,
+	el: HTMLElement,
+	owner: Pick<MarkdownPostProcessorContext, "addChild">,
+): Promise<void> {
+	let abc: string | null;
+	try {
+		abc = buildMidiAbc(scoreFromSmf(parseSmf(new Uint8Array(await plugin.app.vault.readBinary(file)))));
+	} catch (err) {
+		renderMessage(el, err instanceof Error ? err.message : "Could not read MIDI file.");
+		return;
+	}
+	if (!abc) {
+		renderMessage(el, "No notes in MIDI file.");
+		return;
+	}
+
+	const container = el.createDiv({ cls: "sheet-music-midi-player" });
+	const controls = renderPlaybackControls(container);
+	const score = renderScore(container, abc, plugin);
+	if (!score) {
+		controls.controlsRow.remove();
+		return;
+	}
+	owner.addChild(
+		new AbcPlaybackController(
+			container,
+			score.scoreEl,
+			score.tune,
+			controls.playButton,
+			controls.tempoInput,
+			controls.tempoValue,
+			plugin.settings.packages.abc.instrument,
+		),
+	);
 }
 
 function formatDuration(ms: number): string {
@@ -27,14 +85,20 @@ function formatDuration(ms: number): string {
 }
 
 export function registerMidiPlayerRenderer(plugin: Plugin): void {
-	plugin.registerMarkdownCodeBlockProcessor("midi", async (source, el) => {
-		const events = parseMidiEvents(source);
+	const sheetMusicPlugin = plugin as SheetMusicPlugin;
 
+	plugin.registerMarkdownCodeBlockProcessor("midi", async (source, el, ctx) => {
+		const block = parseMidiBlock(source);
+		if (block.kind === "file") {
+			const file = plugin.app.metadataCache.getFirstLinkpathDest(block.path, ctx.sourcePath);
+			if (file) await renderMidiFile(sheetMusicPlugin, file, el, ctx);
+			else renderMessage(el, `MIDI file not found: ${block.path}`);
+			return;
+		}
+
+		const events = block.events;
 		if (events.length === 0) {
-			el.createEl("p", {
-				text: "No MIDI events recorded.",
-				cls: "sheet-music-midi-empty",
-			});
+			renderMessage(el, "No MIDI events recorded.");
 			return;
 		}
 
@@ -55,6 +119,9 @@ export function registerMidiPlayerRenderer(plugin: Plugin): void {
 
 		const status = controls.createSpan({ cls: "sheet-music-midi-status" });
 		status.textContent = "…";
+
+		const abc = buildMidiAbc(scoreFromEvents(events));
+		if (abc) renderScore(container, abc, sheetMusicPlugin);
 
 		const engine = new MidiPlayerEngine();
 		let playing = false;

@@ -1,6 +1,37 @@
 import esbuild from "esbuild";
 import process from "process";
 import { builtinModules } from 'node:module';
+import { readFile } from 'node:fs/promises';
+
+// alphaTab 1.9.0's Capella import leaves bars with no voice (a staff hidden in a system) or with fewer voices
+// than their neighbours. Finishing and drawing the score both fail on that, so every bar of a staff is padded
+// to the same number of voices with alphaTab's own placeholder voice before the score is finished.
+const ALPHATAB_FIXES = [
+	[
+		/this\._consolidate\(\);(\s*)this\.score\.finish\(settings\);/,
+		`this._consolidate();$1for (const track of this.score.tracks) for (const staff of track.staves) {
+			let voiceCount = 1;
+			for (const bar of staff.bars) voiceCount = Math.max(voiceCount, bar.voices.length);
+			for (const bar of staff.bars) while (bar.voices.length < voiceCount) ModelUtils.appendPlaceholderVoice(bar);
+		}$1this.score.finish(settings);`,
+	],
+];
+
+// alphaTab's script is embedded as text: it is run on demand and reused for its worker.
+const alphaTabScriptAsText = {
+	name: "alphatab-script-as-text",
+	setup(build) {
+		build.onLoad({ filter: /@coderline[\\/]alphatab[\\/]dist[\\/]alphaTab\.js$/ }, async (args) => {
+			let source = await readFile(args.path, "utf8");
+			for (const [pattern, replacement] of ALPHATAB_FIXES) {
+				if (!pattern.test(source)) throw new Error(`alphaTab fix no longer applies: ${pattern}`);
+				source = source.replace(pattern, replacement);
+			}
+			const { code } = await esbuild.transform(source, { minify: true, legalComments: "inline" });
+			return { contents: code, loader: "text" };
+		});
+	},
+};
 
 const banner =
 `/*
@@ -17,6 +48,8 @@ const context = await esbuild.context({
 	},
 	entryPoints: ["src/main.ts"],
 	bundle: true,
+	plugins: [alphaTabScriptAsText],
+	loader: { ".woff2": "dataurl", ".sf3": "binary" },
 	external: [
 		"obsidian",
 		"electron",

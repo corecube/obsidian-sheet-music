@@ -3,6 +3,7 @@ import { registerAbcPackage } from "./abc";
 import { registerAutoscrollFeature } from "./autoscroll";
 import { registerChordsPackage } from "./chords";
 import { registerMidiCapturePackage } from "./midi-capture";
+import { registerScoreFilePackage } from "./score-file";
 import { registerPianoMonitorPackage } from "./piano-monitor";
 import { registerProgressionPackage } from "./progression";
 import { registerStrummingPackage } from "./strumming";
@@ -43,6 +44,8 @@ export default class SheetMusicPlugin extends Plugin {
 		if (this.settings.packages.midiCapture.enabled) {
 			registerMidiCapturePackage(this);
 		}
+
+		registerScoreFilePackage(this);
 
 		if (this.settings.packages.pianoMonitor.enabled) {
 			registerPianoMonitorPackage(this);

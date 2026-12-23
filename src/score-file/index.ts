@@ -1,0 +1,1 @@
+export { registerScoreFilePackage } from "./view";

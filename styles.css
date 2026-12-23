@@ -666,6 +666,296 @@ td[class*="progression-fn-"] .progression-numeral {
 	color: var(--text-faint);
 }
 
+.sheet-music-midi-player .abc-notation-controls {
+	margin-bottom: 0;
+}
+
+.sheet-music-midi-score {
+	overflow-x: auto;
+	color: var(--text-normal);
+}
+.sheet-music-midi-score svg {
+	width: 100%;
+	height: auto;
+	color: var(--text-normal);
+}
+
+.sheet-music-score-view {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.sheet-music-score-view.view-content {
+	padding-top: 4px;
+}
+
+.sheet-music-score-controls {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding-bottom: 4px;
+}
+
+.sheet-music-score-controls .sheet-music-midi-status {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sheet-music-score-button {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 26px;
+	padding: 0;
+	cursor: pointer;
+}
+.sheet-music-score-button.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.sheet-music-score-panel {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-bottom: 6px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+}
+/* One height for every control in the panel, so the lines sit on a common baseline. */
+.sheet-music-score-panel .progression-chip {
+	height: 26px;
+	line-height: 26px;
+	padding: 0 10px;
+}
+.is-mobile .sheet-music-score-panel .progression-chip {
+	height: 34px;
+	line-height: 34px;
+}
+
+.sheet-music-score-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+.sheet-music-score-row-label {
+	flex: none;
+	width: 58px;
+	line-height: 26px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+.sheet-music-score-row-items {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.is-mobile .sheet-music-score-row-label {
+	line-height: 34px;
+}
+
+.sheet-music-score-tracks {
+	flex-basis: 100%;
+	display: flex;
+	flex-direction: column;
+	max-width: 420px;
+	/* Long voice lists scroll on their own instead of pushing the score off the screen. */
+	max-height: 40vh;
+	overflow-y: auto;
+}
+
+.sheet-music-score-track {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	border-radius: 4px;
+}
+.sheet-music-score-track:hover {
+	background: var(--background-modifier-hover);
+}
+/* The "All" line is set apart from the voices it controls. */
+.sheet-music-score-track-all {
+	margin-bottom: 2px;
+	padding-bottom: 2px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	border-radius: 0;
+}
+.sheet-music-score-track .sheet-music-score-button {
+	width: 26px;
+	background: transparent;
+	box-shadow: none;
+	border: none;
+	color: var(--text-normal);
+}
+.sheet-music-score-track .sheet-music-score-button.is-off {
+	color: var(--text-faint);
+}
+.sheet-music-score-track-all .sheet-music-score-track-name {
+	font-weight: 600;
+}
+.sheet-music-score-track-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-align: left;
+	justify-content: flex-start;
+	height: 26px;
+	padding: 0 4px;
+	background: transparent;
+	box-shadow: none;
+	border: none;
+	font-size: var(--font-ui-small);
+	cursor: pointer;
+}
+
+.sheet-music-score-volume {
+	flex: none;
+	width: 96px;
+	margin: 0 4px;
+}
+
+.sheet-music-score-range {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+.sheet-music-score-bar {
+	width: 52px;
+	height: 26px;
+	padding: 0 4px;
+	font-size: var(--font-ui-small);
+}
+.is-mobile .sheet-music-score-bar {
+	height: 34px;
+}
+
+.sheet-music-score-stepper {
+	display: flex;
+	align-items: center;
+	border-radius: 999px;
+	background: var(--background-modifier-hover);
+}
+.sheet-music-score-stepper .sheet-music-score-button {
+	width: 28px;
+	background: transparent;
+	box-shadow: none;
+	border: none;
+	border-radius: 999px;
+	color: var(--text-normal);
+}
+.sheet-music-score-stepper .sheet-music-score-button:disabled {
+	color: var(--text-faint);
+}
+.sheet-music-score-stepper-unit {
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+.sheet-music-score-stepper input.sheet-music-score-stepper-value {
+	width: 44px;
+	height: 26px;
+	padding: 0 2px;
+	background: transparent;
+	box-shadow: none;
+	border: none;
+	text-align: center;
+	font-size: var(--font-ui-small);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	appearance: textfield;
+	-moz-appearance: textfield;
+}
+.sheet-music-score-stepper input.sheet-music-score-stepper-value::-webkit-inner-spin-button,
+.sheet-music-score-stepper input.sheet-music-score-stepper-value::-webkit-outer-spin-button {
+	appearance: none;
+	margin: 0;
+}
+.sheet-music-score-stepper input.sheet-music-score-stepper-value:focus {
+	box-shadow: 0 0 0 2px var(--interactive-accent);
+	border-radius: 4px;
+}
+.sheet-music-score-stepper.is-changed input.sheet-music-score-stepper-value {
+	color: var(--interactive-accent);
+}
+
+.sheet-music-score-choice {
+	display: flex;
+	border-radius: 999px;
+	background: var(--background-modifier-hover);
+}
+.sheet-music-score-choice .progression-chip {
+	background: transparent;
+}
+.sheet-music-score-choice .progression-chip.is-active {
+	background: var(--interactive-accent);
+}
+
+.is-mobile .sheet-music-score-button {
+	width: 40px;
+	height: 34px;
+}
+.is-mobile .sheet-music-score-stepper .sheet-music-score-button {
+	width: 40px;
+}
+.is-mobile .sheet-music-score-stepper input.sheet-music-score-stepper-value {
+	width: 52px;
+	height: 34px;
+	/* 16px keeps iOS from zooming the page when the field is focused. */
+	font-size: 16px;
+}
+.is-mobile .sheet-music-score-stepper-unit {
+	font-size: var(--font-ui-medium);
+}
+.is-mobile .sheet-music-score-panel .progression-chip,
+.is-mobile .sheet-music-score-track-name {
+	font-size: var(--font-ui-medium);
+}
+.is-mobile .sheet-music-score-track .sheet-music-score-button {
+	width: 36px;
+}
+.is-mobile .sheet-music-score-track-name {
+	height: 34px;
+}
+
+.sheet-music-score-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	position: relative;
+}
+
+.sheet-music-score-surface .at-cursor-bar {
+	background: var(--interactive-accent);
+	opacity: 0.12;
+}
+.sheet-music-score-surface .at-cursor-beat {
+	background: var(--interactive-accent);
+	width: 3px;
+}
+.sheet-music-score-surface .at-selection div {
+	background: var(--interactive-accent);
+	opacity: 0.18;
+}
+.sheet-music-score-surface .at-highlight * {
+	fill: var(--interactive-accent);
+	stroke: var(--interactive-accent);
+}
+
 .sheet-music-midi-empty {
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
