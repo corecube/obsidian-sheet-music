@@ -1,14 +1,16 @@
 import type * as AlphaTab from "@coderline/alphatab";
-import { FileView, type Plugin, type TFile, type WorkspaceLeaf } from "obsidian";
+import { FileView, Platform, type Plugin, type TFile, type WorkspaceLeaf } from "obsidian";
 import { parseSmf } from "../midi-capture/smf-parse";
 import { loadAlphaTab } from "./alphatab-loader";
 import { DEFAULT_FOLLOW_MODE } from "./follow-modes";
+import { HEADER_SHOWN, headerAfterScroll } from "./header-hide";
 import { midiToMusicXml } from "./midi-musicxml";
 import { BASE_SCALE, SCROLL_HEADROOM, renderScorePanel } from "./panel";
 import { repairTies } from "./repair-ties";
 import { hasMultiStaffTrack, splitStaves } from "./split-staves";
 
 const SCORE_FILE_VIEW = "sheet-music-score-file";
+const HEADER_HIDDEN_CLASS = "sheet-music-score-header-hidden";
 /** Space around the score inside its area: left and right, then top and bottom. */
 const SCORE_PADDING = [8, 12];
 const MIDI_EXTENSIONS = ["mid", "midi"];
@@ -101,6 +103,27 @@ class ScoreFileView extends FileView {
 		const scroller = this.contentEl.createDiv({ cls: "sheet-music-score-scroll" });
 		const surface = scroller.createDiv({ cls: "sheet-music-score-surface" });
 
+		// On a phone the top and bottom bars leave while the score scrolls down, by hand or with playback, and
+		// return on the way up. Obsidian does this for notes by itself; a view with its own scroll area has to
+		// report its scrolling to the same handler, which also honours the user's setting for it.
+		if (Platform.isMobile) {
+			const navbar = (this.app as unknown as { mobileNavbar?: { onScroll?: (el: HTMLElement, top: number) => void } }).mobileNavbar;
+			let header = HEADER_SHOWN;
+			scroller.addEventListener(
+				"scroll",
+				() => {
+					if (typeof navbar?.onScroll === "function") {
+						navbar.onScroll(scroller, scroller.scrollTop);
+						return;
+					}
+					// An Obsidian version without that handler: at least the top bar is hidden by the viewer itself.
+					header = headerAfterScroll(header, scroller.scrollTop);
+					this.containerEl.toggleClass(HEADER_HIDDEN_CLASS, header.hidden);
+				},
+				{ passive: true },
+			);
+		}
+
 		try {
 			const [{ lib, scriptUrl, fontUrl, soundFont }, data] = await Promise.all([
 				loadAlphaTab(),
@@ -168,6 +191,7 @@ class ScoreFileView extends FileView {
 	async onUnloadFile(): Promise<void> {
 		this.api?.destroy();
 		this.api = null;
+		this.containerEl.removeClass(HEADER_HIDDEN_CLASS);
 		for (const action of this.headerActions) action.remove();
 		this.headerActions = [];
 		this.contentEl.empty();
