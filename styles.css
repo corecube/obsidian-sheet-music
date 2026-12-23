@@ -685,8 +685,12 @@ td[class*="progression-fn-"] .progression-numeral {
 	flex-direction: column;
 	overflow: hidden;
 }
+/* The score uses the tab from edge to edge; a note's reading margins would only cost bars per line. */
 .sheet-music-score-view.view-content {
-	padding-top: 4px;
+	padding: 4px 8px 0;
+}
+.is-mobile .sheet-music-score-view.view-content {
+	padding: 2px 2px 0;
 }
 
 .sheet-music-score-status {

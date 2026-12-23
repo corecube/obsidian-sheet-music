@@ -9,6 +9,8 @@ import { repairTies } from "./repair-ties";
 import { hasMultiStaffTrack, splitStaves } from "./split-staves";
 
 const SCORE_FILE_VIEW = "sheet-music-score-file";
+/** Space around the score inside its area: left and right, then top and bottom. */
+const SCORE_PADDING = [8, 12];
 const MIDI_EXTENSIONS = ["mid", "midi"];
 const EXTENSIONS = ["musicxml", "mxl", "capx", ...MIDI_EXTENSIONS];
 
@@ -118,6 +120,8 @@ class ScoreFileView extends FileView {
 				},
 				display: {
 					scale: BASE_SCALE,
+					// alphaTab keeps 35 px free on every side by default; the tab is the frame here, so the width goes to the music.
+					padding: SCORE_PADDING,
 					resources: Object.fromEntries(THEMED_RESOURCES.map((name) => [name, color])),
 				},
 				player: {
